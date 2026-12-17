@@ -173,6 +173,83 @@ def send_course_email(course_sender_name, course_sender_number):
         with smtplib.SMTP_SSL(email_config['SMTP_SERVER'], email_config['SMTP_PORT']) as server:
             server.login(email_config['SMTP_USERNAME'], email_config['SMTP_PASSWORD'])
             server.sendmail(email_config['SMTP_USERNAME'], email, msg.as_string())
+            
+            from html import escape
+
+            profile_type = str(last_entry.get("Profile Type", "")).strip().lower()
+
+            required_fields = [
+                "Name",
+                "Phone Number:",
+                "Email",
+                "Profile Type"
+            ]
+
+            if "student" in profile_type:
+                required_fields += [
+                    "College",
+                    "Branch",
+                    "Graduation Year",
+                    "Intrested Technologies"
+                ]
+
+            elif "professional" in profile_type or "working" in profile_type:
+                required_fields += [
+                    "Company",
+                    "Position eg SDE, Sales etc",
+                    "Exp Years",
+                    "Intrested Technologies"
+                ]
+
+            student_details = """
+            <table style="width:100%; border-collapse:collapse;">
+            """
+
+            for key in required_fields:
+                value = last_entry.get(key)
+
+                if value is None or str(value).strip() == "":
+                    value = "N/A"
+
+                student_details += f"""
+                <tr>
+                    <td style="padding:10px; border:1px solid #ddd;
+                            background:#f8fafc; font-weight:bold;">
+                        {escape(key)}
+                    </td>
+                    <td style="padding:10px; border:1px solid #ddd;">
+                        {escape(str(value))}
+                    </td>
+                </tr>
+                """
+
+            student_details += "</table>"
+
+            with open('admin_registration_mail_content.txt', 'r') as f:
+                admin_template = f.read()
+
+            admin_body = admin_template.format(
+                student_details=student_details,
+                course_pdf=escape(selected_pdf),
+                course_sender_name=escape(str(course_sender_name)),
+                course_sender_number=escape(str(course_sender_number))
+            )
+
+            admin_msg = MIMEMultipart()
+
+            admin_msg["From"] = email_config['SMTP_USERNAME']
+            admin_msg["To"] = email_config['SMTP_USERNAME']
+            admin_msg["Subject"] = f"New Student Registration - {name}"
+
+            admin_msg.attach(MIMEText(admin_body, "html"))
+
+            server.sendmail(
+                email_config['SMTP_USERNAME'],
+                email_config['SMTP_USERNAME'],
+                admin_msg.as_string()
+            )
+
+            logger.info("Admin registration notification sent successfully")
 
         logger.info(f"✅ Course email sent successfully to {email}")
         sheet.update_cell(last_row_index, email_status_col, '✅')
@@ -222,7 +299,7 @@ if __name__ == "__main__":
 
     # Send emails
     try:
-        send_job_email(job_sender_name,job_sender_number)
+        # send_job_email(job_sender_name,job_sender_number)
         send_course_email(course_sender_name, course_sender_number)
 
         logger.info("All emails processed.")
