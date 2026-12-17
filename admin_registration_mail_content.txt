@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>New Course Registration</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f6f9; padding: 20px;">
+
+    <div style="max-width: 650px; margin: auto; background: white; padding: 25px; border-radius: 10px;">
+
+        <h2 style="color: #2563eb;">New Student Registration</h2>
+
+        <p>A new student has registered for an AIAdventures course.</p>
+
+        <h3 style="color: #333;">Student Information</h3>
+
+        {student_details}
+
+        <hr style="margin: 25px 0;">
+
+        <h3 style="color: #333;">Course Information</h3>
+
+        <p><b>Selected Course PDF:</b> {course_pdf}</p>
+
+        <h3 style="color: #333;">Registration Email Details</h3>
+
+        <p><b>Email sent by:</b> {course_sender_name}</p>
+        <p><b>Sender Contact:</b> {course_sender_number}</p>
+
+        <hr style="margin: 25px 0;">
+
+        <p style="color: #777; font-size: 12px;">
+            This is an automated registration notification from AIAdventures.
+        </p>
+
+    </div>
+
+</body>
+</html>
