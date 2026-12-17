@@ -238,8 +238,8 @@ def send_course_email(course_sender_name, course_sender_number):
             admin_msg = MIMEMultipart()
 
             admin_msg["From"] = email_config['SMTP_USERNAME']
-            admin_msg["To"] = email_config['SMTP_USERNAME']
-            admin_msg["Subject"] = f"New Student Registration - {name}"
+            admin_msg["To"] = email_config['ADMIN_USERNAME']
+            admin_msg["Subject"] = f"New Student Registration Walk-in Enquiry - {name}"
 
             admin_msg.attach(MIMEText(admin_body, "html"))
 
